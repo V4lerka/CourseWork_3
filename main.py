@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 
 
 def main(countries: list) -> None:
-    """Функция обновляет базу данных актуальными данными по самолетам в выбранных странах"""
+    """Функция обновляет базу данных актуальными данными по самолетам в выбранных странах, удаляет при этом все старые
+    данные"""
 
     load_dotenv()
     # подключение
@@ -19,12 +20,9 @@ def main(countries: list) -> None:
     )
     geo_coordinates = get_country_coordinates(countries) #получаем координаты стран
     aeroplanes_by_countries = get_aeroplanes(geo_coordinates) #получаем инфо о самолетах выбранных стран
-    # drop_tables(connection1)
-    # create_tables(connection1)
-    # clear_tables(connection1) #удаляем все старые данные из таблицы стран и самолетов
+    clear_tables(connection1) #удаляем все старые данные из таблицы самолетов
     fill_countries(connection1) #заполняем данные по странам
     fill_aeroplanes(connection1, aeroplanes_by_countries)
-    # print(geo_coordinates)
     connection1.close()
 
 

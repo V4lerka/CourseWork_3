@@ -55,13 +55,12 @@ def drop_tables(connection) -> None:
 
 
 def clear_tables(connection) -> None:
-    """Функция удалает содержимое таблиц"""
+    """Функция удалает содержимое таблицы с самолетами"""
 
     try:
         with connection:
             with connection.cursor() as my_cur:
-                my_cur.execute("""TRUNCATE TABLE countries RESTART IDENTITY CASCADE;
-    TRUNCATE TABLE aeroplanes RESTART IDENTITY;""")
+                my_cur.execute("""TRUNCATE TABLE aeroplanes;""")
     except psycopg2.Error as e:
         print(f"Ошибка при работе с БД: {e}")
 
@@ -84,7 +83,8 @@ def fill_countries(connection) -> None:
                 with connection.cursor() as my_cur:
                     for country, coordinates in data.items():
                         my_cur.execute("""INSERT INTO countries(country_name, latitude_min, latitude_max,
-                                       longitude_min, longitude_max) VALUES(%s, %s, %s, %s, %s)""",
+                                       longitude_min, longitude_max) VALUES(%s, %s, %s, %s, %s)
+                                       ON CONFLICT (country_name) DO NOTHING""",
                                        (country, *coordinates))
         except psycopg2.Error as e:
             print(f"Ошибка при работе с БД: {e}")
@@ -95,10 +95,11 @@ def fill_aeroplanes(connection, data: dict) -> None:
     try:
         with connection:
             with connection.cursor() as my_cur:
+                aeroplane_ids = []
                 for country, jets in data.items():
                     if jets and jets.get("states"):
                         for jet in jets["states"]:
-                            if len(jet) >=14:
+                            if len(jet) >=14 and jet[0] not in aeroplane_ids:
                                 if jet[3]:
                                     iso_str3 = datetime.fromtimestamp(jet[3], tz=timezone.utc).isoformat()
                                 else:
@@ -110,8 +111,10 @@ def fill_aeroplanes(connection, data: dict) -> None:
                                 my_cur.execute("""INSERT INTO aeroplanes(aeroplane_id, callsign, registered_in, time_position, 
                     last_contact, longitude, latitude, baro_altitude, on_ground, velocity, true_track, vertical_rate, 
                     geo_altitude, transponder_code, country_space) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 
-                    %s, %s, %s, %s)""", (jet[0], jet[1], jet[2], iso_str3, iso_str4, jet[5], jet[6], jet[7], jet[8],
+                    %s, %s, %s, %s) RETURNING aeroplane_id""", (jet[0], jet[1], jet[2], iso_str3, iso_str4, jet[5], jet[6], jet[7], jet[8],
                                          jet[9], jet[10], jet[11], jet[13], jet[14], country))
+                                aeroplane_id = my_cur.fetchone()[0]
+                                aeroplane_ids.append(aeroplane_id)
                             else:
                                 continue
                     else:
