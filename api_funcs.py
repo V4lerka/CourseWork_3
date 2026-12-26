@@ -3,6 +3,9 @@ import time
 import json
 
 def decorator_data_saver(filename="countries.json"):
+    """Декоратор пополняет файл с данными о странах в ходе запроса к API, чтобы повторные запросы к API проходили
+    быстрее (если страна уже есть в файле, координаты берутся из файла, а не с сервера"""
+
     def wrapper(func):
         def inner(*args, **kwargs):
             result = func(*args, **kwargs)
@@ -74,7 +77,7 @@ def get_country_coordinates(countries: list, filename="countries.json") -> dict[
 
 
 def get_aeroplanes(geo_coordinates: dict) -> dict[str, dict | None]:
-    """Функция для отправки запроса к API и получения информации по самолетам по их географическим координатам"""
+    """Функция для отправки запроса к API и получения информации по самолетам в пределах выбранных стран"""
 
     aeroplanes = {}
     if geo_coordinates:

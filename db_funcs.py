@@ -1,0 +1,122 @@
+import json
+from json import JSONDecodeError
+import psycopg2
+from datetime import datetime, timezone
+
+def create_tables(connection) -> None:
+    """Функция создает таблицы в БД"""
+
+    try:
+        with connection:
+            with connection.cursor() as my_cur:
+                my_cur.execute("""CREATE TABLE countries
+    (
+        country_id serial,
+        country_name varchar(255) PRIMARY KEY,
+        latitude_min real, 
+        latitude_max real,
+        longitude_min real,
+        longitude_max real
+    );""")
+                my_cur.execute("""CREATE TABLE aeroplanes
+(
+	aeroplane_id varchar(255) PRIMARY KEY,
+	callsign varchar(255),
+	registered_in varchar(255), 
+	time_position timestamptz,
+	last_contact timestamptz,
+	longitude real,
+	latitude real,
+	baro_altitude real,
+	on_ground bool,
+	velocity real,
+	true_track real,
+	vertical_rate real,
+	geo_altitude real,
+	transponder_code varchar(255),
+	country_space varchar(255), 
+	FOREIGN KEY (country_space) REFERENCES countries(country_name)
+);
+""")
+    except psycopg2.Error as e:
+        print(f"Ошибка при работе с БД: {e}")
+
+
+def drop_tables(connection) -> None:
+    """Функция удаляет таблицы"""
+
+    try:
+        with connection:
+            with connection.cursor() as my_cur:
+                my_cur.execute("""DROP TABLE IF EXISTS countries CASCADE;
+    DROP TABLE IF EXISTS aeroplanes;""")
+    except psycopg2.Error as e:
+        print(f"Ошибка при работе с БД: {e}")
+
+
+def clear_tables(connection) -> None:
+    """Функция удалает содержимое таблиц"""
+
+    try:
+        with connection:
+            with connection.cursor() as my_cur:
+                my_cur.execute("""TRUNCATE TABLE countries RESTART IDENTITY CASCADE;
+    TRUNCATE TABLE aeroplanes RESTART IDENTITY;""")
+    except psycopg2.Error as e:
+        print(f"Ошибка при работе с БД: {e}")
+
+
+def fill_countries(connection) -> None:
+    """Функция заполняет таблицу со странами в БД"""
+
+    try:
+        with open("countries.json") as f:
+            data = json.load(f)
+    except FileNotFoundError as e:
+        print(f"Ошибка: {e}")
+        data = {}
+    except JSONDecodeError as e:
+        print(f"Ошибка: {e}")
+        data = {}
+    if data:
+        try:
+            with connection:
+                with connection.cursor() as my_cur:
+                    for country, coordinates in data.items():
+                        my_cur.execute("""INSERT INTO countries(country_name, latitude_min, latitude_max,
+                                       longitude_min, longitude_max) VALUES(%s, %s, %s, %s, %s)""",
+                                       (country, *coordinates))
+        except psycopg2.Error as e:
+            print(f"Ошибка при работе с БД: {e}")
+
+
+def fill_aeroplanes(connection, data: dict) -> None:
+    """Функция заполняет таблицу с самолетами в БД"""
+    try:
+        with connection:
+            with connection.cursor() as my_cur:
+                for country, jets in data.items():
+                    if jets and jets.get("states"):
+                        for jet in jets["states"]:
+                            if len(jet) >=14:
+                                if jet[3]:
+                                    iso_str3 = datetime.fromtimestamp(jet[3], tz=timezone.utc).isoformat()
+                                else:
+                                    iso_str3 = None
+                                if jet[4]:
+                                    iso_str4 = datetime.fromtimestamp(jet[4], tz=timezone.utc).isoformat()
+                                else:
+                                    iso_str4 = None
+                                my_cur.execute("""INSERT INTO aeroplanes(aeroplane_id, callsign, registered_in, time_position, 
+                    last_contact, longitude, latitude, baro_altitude, on_ground, velocity, true_track, vertical_rate, 
+                    geo_altitude, transponder_code, country_space) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 
+                    %s, %s, %s, %s)""", (jet[0], jet[1], jet[2], iso_str3, iso_str4, jet[5], jet[6], jet[7], jet[8],
+                                         jet[9], jet[10], jet[11], jet[13], jet[14], country))
+                            else:
+                                continue
+                    else:
+                        continue
+    except psycopg2.Error as e:
+        print(f"Ошибка при работе с БД: {e}")
+
+
