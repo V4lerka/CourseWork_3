@@ -26,6 +26,7 @@ def decorator_data_saver(filename="countries.json"):
 @decorator_data_saver()
 def get_country_coordinates(countries: list, filename="countries.json") -> dict[str, list | None]:
     """Функция для отправки запроса к API и получения координат стран"""
+
     url = "https://nominatim.openstreetmap.org/search"
     headers = {"User-Agent": "test-app/1.0"}
     coordinates_for_countries = {}
