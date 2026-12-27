@@ -26,7 +26,7 @@ class TableCreator:
         try:
             with self.connection:
                 with self.connection.cursor() as my_cur:
-                    my_cur.execute("""CREATE TABLE countries
+                    my_cur.execute("""CREATE TABLE IF NOT EXISTS countries
         (
             country_id serial,
             country_name varchar(255) PRIMARY KEY,
@@ -35,7 +35,7 @@ class TableCreator:
             longitude_min real,
             longitude_max real
         );""")
-                    my_cur.execute("""CREATE TABLE aeroplanes
+                    my_cur.execute("""CREATE TABLE IF NOT EXISTS aeroplanes
     (
         aeroplane_id varchar(255) PRIMARY KEY,
         callsign varchar(255),

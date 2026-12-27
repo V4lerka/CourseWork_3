@@ -13,8 +13,9 @@ def main(countries: list, keyword: str) -> None:
         geo_coordinates
     )  # получаем инфо о самолетах выбранных стран
     with TableCreator() as tc:
-        tc.clear_tables()  # удаляем все старые данные из таблицы самолетов
-        tc.fill_countries()  # дополняем данные по странам
+        tc.create_tables() # создаем таблицы в БД, если их нет
+        tc.clear_tables()  # удаляем все старые данные из таблицы самолетов, если они были
+        tc.fill_countries()  # дополняем или заполняем данные по странам
         tc.fill_aeroplanes(
             aeroplanes_by_countries
         )  # заполняем новые данные по самолетам
