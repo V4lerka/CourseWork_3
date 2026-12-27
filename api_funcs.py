@@ -1,10 +1,13 @@
-import requests
-import time
 import json
+import time
+
+import requests
+
 
 def decorator_data_saver(filename="countries.json"):
     """Декоратор пополняет файл с данными о странах в ходе запроса к API, чтобы повторные запросы к API проходили
-    быстрее (если страна уже есть в файле, координаты берутся из файла, а не с сервера"""
+    быстрее (если страна уже есть в файле, координаты берутся из файла, а не с сервера
+    """
 
     def wrapper(func):
         def inner(*args, **kwargs):
@@ -19,12 +22,16 @@ def decorator_data_saver(filename="countries.json"):
             with open(filename, "w") as file:
                 json.dump(cache, file, indent=4)
             return result
+
         return inner
+
     return wrapper
 
 
 @decorator_data_saver()
-def get_country_coordinates(countries: list, filename="countries.json") -> dict[str, list | None]:
+def get_country_coordinates(
+    countries: list, filename="countries.json"
+) -> dict[str, list | None]:
     """Функция для отправки запроса к API и получения координат стран"""
 
     url = "https://nominatim.openstreetmap.org/search"
@@ -33,16 +40,14 @@ def get_country_coordinates(countries: list, filename="countries.json") -> dict[
     with open(filename, "r") as file:
         cache = json.load(file)
     for country in countries:
-        params_nominatim = {
-        "country": country,
-        "format": "json",
-        "limit": 1
-    }
+        params_nominatim = {"country": country, "format": "json", "limit": 1}
         if country in cache.keys():
             coordinates_for_countries[country] = cache.get(country)
         else:
             try:
-                response = requests.get(url=url, params=params_nominatim, headers=headers, timeout=3)
+                response = requests.get(
+                    url=url, params=params_nominatim, headers=headers, timeout=3
+                )
                 response.raise_for_status()
                 data = response.json()
             except requests.TooManyRedirects as e:
@@ -76,7 +81,6 @@ def get_country_coordinates(countries: list, filename="countries.json") -> dict[
     return coordinates_for_countries
 
 
-
 def get_aeroplanes(geo_coordinates: dict) -> dict[str, dict | None]:
     """Функция для отправки запроса к API и получения информации по самолетам в пределах выбранных стран"""
 
@@ -89,8 +93,8 @@ def get_aeroplanes(geo_coordinates: dict) -> dict[str, dict | None]:
                     "lamin": coordinates[0],
                     "lamax": coordinates[1],
                     "lomin": coordinates[2],
-                    "lomax": coordinates[3]
-                    }
+                    "lomax": coordinates[3],
+                }
             else:
                 params = {}
             try:

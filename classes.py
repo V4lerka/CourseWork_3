@@ -1,7 +1,8 @@
-import psycopg2
-from dotenv import load_dotenv
 import os
 from typing import Any
+
+import psycopg2
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -17,15 +18,14 @@ class DBManager:
             password=f"{os.getenv("DATABASE_PASSWORD")}",
         )
 
-
     def get_countries_and_aeroplanes_count(self) -> dict[str, int]:
         """Получает список всех стран и количество самолетов в их воздушных пространствах в виде словаря"""
         try:
             with self.connection:
                 with self.connection.cursor() as my_cur:
-                    my_cur.execute("""SELECT countries.country_name, count(*) 
+                    my_cur.execute("""SELECT countries.country_name, count(*)
                                     FROM countries
-                                    JOIN aeroplanes ON countries.country_name = aeroplanes.country_space 
+                                    JOIN aeroplanes ON countries.country_name = aeroplanes.country_space
                                     GROUP BY countries.country_name;""")
                     rows = my_cur.fetchall()
         except psycopg2.Error as e:
@@ -39,7 +39,6 @@ class DBManager:
                 return jets
             else:
                 return jets
-
 
     def get_all_aeroplanes(self) -> list[dict[str, Any]]:
         """Получает список всех воздушных судов"""
@@ -72,7 +71,6 @@ class DBManager:
             jets = [dict(zip(keys, row)) for row in rows if rows]
             return jets
 
-
     def get_avg_speed(self) -> float:
         """Получает среднюю скорость по самолетам"""
         try:
@@ -90,14 +88,13 @@ class DBManager:
                 print("Данные по самолетам отсутствуют")
                 return 0.0
 
-
     def get_aeroplanes_with_higher_speed(self) -> list[dict[str, Any]]:
         """Получает список всех самолетов, у которых скорость выше средней"""
         try:
             with self.connection:
                 with self.connection.cursor() as my_cur:
-                    my_cur.execute("""SELECT * FROM aeroplanes 
-                    WHERE aeroplanes.velocity > (SELECT AVG(velocity) FROM aeroplanes);""")
+                    my_cur.execute("""SELECT * FROM aeroplanes WHERE aeroplanes.velocity > (SELECT AVG(velocity)
+                    FROM aeroplanes);""")
                     rows = my_cur.fetchall()
         except psycopg2.Error as e:
             print(f"Ошибка при работе с БД: {e}")
@@ -123,15 +120,17 @@ class DBManager:
             jets = [dict(zip(keys, row)) for row in rows if rows]
             return jets
 
-
     def get_aeroplanes_with_keyword(self, symbols: str) -> list[dict[str, Any]]:
         """Получает список всех самолетов, в позывном которых содержатся переданные в метод символы"""
         pattern = f"%{symbols}%"
         try:
             with self.connection:
                 with self.connection.cursor() as my_cur:
-                    my_cur.execute("""SELECT * FROM aeroplanes
-                    WHERE aeroplanes.callsign ILIKE %s""", (pattern,))
+                    my_cur.execute(
+                        """SELECT * FROM aeroplanes
+                    WHERE aeroplanes.callsign ILIKE %s""",
+                        (pattern,),
+                    )
                     rows = my_cur.fetchall()
         except psycopg2.Error as e:
             print(f"Ошибка при работе с БД: {e}")
@@ -162,5 +161,3 @@ class DBManager:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.connection.close()
-
-

@@ -1,8 +1,9 @@
 import json
-from json import JSONDecodeError
-import psycopg2
-from datetime import datetime, timezone
 import os
+from datetime import datetime, timezone
+from json import JSONDecodeError
+
+import psycopg2
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -29,7 +30,7 @@ class TableCreator:
         (
             country_id serial,
             country_name varchar(255) PRIMARY KEY,
-            latitude_min real, 
+            latitude_min real,
             latitude_max real,
             longitude_min real,
             longitude_max real
@@ -38,7 +39,7 @@ class TableCreator:
     (
         aeroplane_id varchar(255) PRIMARY KEY,
         callsign varchar(255),
-        registered_in varchar(255), 
+        registered_in varchar(255),
         time_position timestamptz,
         last_contact timestamptz,
         longitude real,
@@ -50,7 +51,7 @@ class TableCreator:
         vertical_rate real,
         geo_altitude real,
         transponder_code varchar(255),
-        country_space varchar(255), 
+        country_space varchar(255),
         FOREIGN KEY (country_space) REFERENCES countries(country_name)
     );
     """)
@@ -127,11 +128,12 @@ class TableCreator:
                                     else:
                                         iso_str4 = None
                                     my_cur.execute(
-                                        """INSERT INTO aeroplanes(aeroplane_id, callsign, registered_in, time_position, 
-                        last_contact, longitude, latitude, baro_altitude, on_ground, velocity, true_track, vertical_rate, 
-                        geo_altitude, transponder_code, country_space) VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 
-                        %s, %s, %s, %s) RETURNING aeroplane_id""",
-                                        (
+                                        """INSERT INTO aeroplanes(aeroplane_id, callsign, registered_in,
+                                        time_position, last_contact, longitude, latitude, baro_altitude, on_ground,
+                                        velocity, true_track, vertical_rate, geo_altitude, transponder_code,
+                                        country_space) VALUES
+                                        (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                        RETURNING aeroplane_id""", (
                                             jet[0],
                                             jet[1],
                                             jet[2],
@@ -160,7 +162,6 @@ class TableCreator:
 
     def __enter__(self):
         return self
-
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.connection.close()
